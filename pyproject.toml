@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-desk"
+version = "0.1.0"
+description = "Agentic incident triage for LLM app conversations, built with LangChain and LangGraph."
+requires-python = ">=3.10"
+dependencies = [
+    "langchain",
+    "langgraph",
+    "langgraph-checkpoint-sqlite",
+    "langchain-google-genai",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
