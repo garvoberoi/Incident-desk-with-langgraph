@@ -5,4 +5,4 @@ from incident_desk.config import MODEL_NAME
 
 
 def get_model() -> BaseChatModel:
-    return init_chat_model(MODEL_NAME, temperature=0)
+    return init_chat_model(MODEL_NAME)
