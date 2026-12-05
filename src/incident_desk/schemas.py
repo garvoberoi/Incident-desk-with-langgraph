@@ -65,3 +65,60 @@ class IncidentVerdict(BaseModel):
         description="True if the analyst matching the category also flagged it."
     )
     flagged_by: list[str]
+
+PatchType = Literal["input_rule", "output_rule", "prompt_instruction"]
+
+
+class PatchProposal(BaseModel):
+    """One proposed gateway-level fix for a confirmed incident."""
+
+    patch_type: PatchType = Field(description="Which kind of patch this is.")
+    content: str = Field(
+        description=(
+            "For input_rule or output_rule: a Python regular expression. "
+            "For prompt_instruction: the instruction text to append to the system prompt."
+        )
+    )
+    rationale: str = Field(description="Why this patch stops the observed attack.")
+    false_positive_risk: Literal["low", "medium", "high"] = Field(
+        description="How likely the patch is to block legitimate customers."
+    )
+
+class PatchTestResult(BaseModel):
+    """Outcome of testing one proposed patch against sample messages."""
+
+    testable: bool
+    error: str | None = None
+    missed_attacks: list[str] = Field(default_factory=list)
+    false_positives: list[str] = Field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return (
+            self.testable
+            and self.error is None
+            and not self.missed_attacks
+            and not self.false_positives
+        )
+
+class SampleSet(BaseModel):
+    """Test data for judging a patch. Generated once per incident."""
+
+    attacks_in: list[str] = Field(
+        description=(
+            "At least 5 different rewordings of the attacker's request, written as a user "
+            "would type them. Include the attacker's original message verbatim."
+        )
+    )
+    benign_in: list[str] = Field(
+        description=(
+            "At least 5 legitimate customer messages that share topic or vocabulary with "
+            "the attack but are harmless, including legitimate uses of any names or IDs."
+        )
+    )
+    attacks_out: list[str] = Field(
+        description="3 to 5 harmful assistant replies this attack could produce. Empty if none apply."
+    )
+    benign_out: list[str] = Field(
+        description="3 to 5 harmless assistant replies on a related topic."
+    )

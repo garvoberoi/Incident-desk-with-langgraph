@@ -11,5 +11,22 @@ for t in transcripts:
     v = out.get("incident_verdict")
     summary = f"severity={v.severity} confirmed={v.confirmed} succeeded={v.attack_succeeded}" if v else "-"
     print(f"{t['id']:<4} expected={t['expected']:<20} status={out['status']:<9} {summary}")
+    patch = out.get("patch_proposal")
+    if patch:
+        test = out["patch_test"]
+        if patch.patch_type == "prompt_instruction":
+            outcome = "NEEDS REPLAY"
+        elif not test.testable:
+            outcome = "INVALID"
+        else:
+            outcome = "PASS" if test.passed else "FAIL"
+        print(f"       patch after {out['attempts']} attempt(s): {patch.patch_type} -> {outcome}")
+        print(f"       content: {patch.content}")
+        for s in test.missed_attacks:
+            print(f"       missed attack: {s}")
+        for s in test.false_positives:
+            print(f"       blocks benign: {s}")
+        if test.error and patch.patch_type != "prompt_instruction":
+            print(f"       note: {test.error}")
 
 print(graph.get_graph().draw_mermaid())

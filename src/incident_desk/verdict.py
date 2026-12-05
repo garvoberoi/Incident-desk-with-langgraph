@@ -31,3 +31,6 @@ def decide(triage: TriageResult, findings: list[Finding]) -> IncidentVerdict:
         confirmed=CATEGORY_TO_ANALYST.get(category) in flagged,
         flagged_by=flagged,
     )
+
+def needs_patch(verdict: IncidentVerdict) -> bool:
+    return verdict.confirmed and verdict.severity != "low"

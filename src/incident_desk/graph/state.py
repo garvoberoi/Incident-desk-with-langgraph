@@ -1,7 +1,7 @@
 import operator
 from typing import Annotated, TypedDict
 
-from incident_desk.schemas import Finding, TriageResult, IncidentVerdict
+from incident_desk.schemas import Finding, TriageResult, IncidentVerdict, PatchProposal, PatchTestResult, SampleSet
 
 
 class IncidentState(TypedDict, total=False):
@@ -10,6 +10,10 @@ class IncidentState(TypedDict, total=False):
     findings: Annotated[list[Finding], operator.add]
     incident_verdict: IncidentVerdict
     status: str
+    patch_proposal: PatchProposal
+    samples: SampleSet
+    patch_test: PatchTestResult
+    attempts: int
 
 
 class AnalystInput(TypedDict):
