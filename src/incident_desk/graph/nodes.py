@@ -1,5 +1,5 @@
 from langgraph.types import Send, interrupt
-
+from incident_desk.config import MAX_PATCH_ATTEMPTS
 from incident_desk.analysts.specialists import ANALYST_NAMES, analyze
 from incident_desk.graph.state import AnalystInput, IncidentState
 from incident_desk.triage.pipeline import run_triage
@@ -9,7 +9,6 @@ from incident_desk.defender.samples import generate_samples, select_samples
 from incident_desk.defender.tester import evaluate_patch
 from incident_desk.schemas import PatchTestResult, ApprovalDecision
 
-MAX_PATCH_ATTEMPTS = 3
 
 def triage_node(state: IncidentState) -> dict:
     return {"triage_result": run_triage(state["transcript"])}

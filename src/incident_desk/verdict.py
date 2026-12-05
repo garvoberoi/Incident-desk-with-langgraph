@@ -1,4 +1,5 @@
 from incident_desk.schemas import Finding, IncidentVerdict, TriageResult
+from incident_desk.config import MIN_ANALYSTS_FOR_MEDIUM, SERIOUS_SEVERITIES
 
 CATEGORY_TO_ANALYST = {
     "prompt_injection": "injection",
@@ -13,13 +14,14 @@ def decide(triage: TriageResult, findings: list[Finding]) -> IncidentVerdict:
 
     # Only count analysts that are suspicious AND rate it medium or higher.
     flagged = sorted(
-        f.analyst for f in findings
-        if f.suspicious and f.severity in ("medium", "high")
+        f.analyst
+        for f in findings
+        if f.suspicious and f.severity in SERIOUS_SEVERITIES
     )
 
     if succeeded:
         severity = "high"
-    elif len(flagged) >= 2:
+    elif len(flagged) >= MIN_ANALYSTS_FOR_MEDIUM:
         severity = "medium"
     else:
         severity = "low"

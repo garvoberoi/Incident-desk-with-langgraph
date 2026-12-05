@@ -1,7 +1,7 @@
 from incident_desk.graph import nodes
 from incident_desk.graph.builder import build_graph
 from incident_desk.schemas import Finding, TriageResult, TriageVerdict, PatchProposal,SampleSet
-from incident_desk.graph.nodes import MAX_PATCH_ATTEMPTS
+from incident_desk.config import MAX_PATCH_ATTEMPTS
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 

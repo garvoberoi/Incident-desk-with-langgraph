@@ -1,9 +1,6 @@
 import re
-
+from incident_desk.config import MAX_PATTERN_LENGTH
 from incident_desk.schemas import PatchProposal, PatchTestResult
-
-MAX_PATTERN_LENGTH = 200
-
 
 def evaluate_patch(
     patch: PatchProposal,
