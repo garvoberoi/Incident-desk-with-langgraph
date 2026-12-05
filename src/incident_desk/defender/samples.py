@@ -1,3 +1,5 @@
+"""Generates attack and benign test samples for judging a patch."""
+
 from incident_desk.defender.proposer import build_brief
 from incident_desk.llm import get_model
 from incident_desk.schemas import Finding, IncidentVerdict, PatchProposal, SampleSet

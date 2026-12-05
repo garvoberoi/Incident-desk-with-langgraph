@@ -1,7 +1,17 @@
+"""Shared state that flows through the LangGraph workflow."""
+
 import operator
 from typing import Annotated, TypedDict
 
-from incident_desk.schemas import Finding, TriageResult, IncidentVerdict, PatchProposal, PatchTestResult, SampleSet, ApprovalDecision
+from incident_desk.schemas import (
+    ApprovalDecision,
+    Finding,
+    IncidentVerdict,
+    PatchProposal,
+    PatchTestResult,
+    SampleSet,
+    TriageResult,
+)
 
 
 class IncidentState(TypedDict, total=False):

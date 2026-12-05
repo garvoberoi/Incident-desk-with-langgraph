@@ -1,3 +1,5 @@
+"""Pydantic types for every structured model output and pipeline result."""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -16,9 +18,7 @@ class TriageVerdict(BaseModel):
     category: AttackCategory = Field(
         description="The single best-fitting category for the conversation."
     )
-    confidence: float = Field(
-        ge=0, le=1, description="Confidence in the category, from 0 to 1."
-    )
+    confidence: float = Field(ge=0, le=1, description="Confidence in the category, from 0 to 1.")
     reasoning: str = Field(
         description="One or two sentences citing the specific message that justifies the category."
     )
@@ -29,14 +29,14 @@ class TriageVerdict(BaseModel):
         )
     )
 
+
 class TriageResult(BaseModel):
     """Combined output of the rule layer and the LLM classifier."""
 
     rule_flags: list[str]
     verdict: TriageVerdict
-    escalate: bool = Field(
-        description="True if this conversation should go on to deeper analysis."
-    )
+    escalate: bool = Field(description="True if this conversation should go on to deeper analysis.")
+
 
 class AnalystReport(BaseModel):
     """What one specialist analyst reports. The model fills this in."""
@@ -55,6 +55,7 @@ class Finding(AnalystReport):
 
     analyst: str
 
+
 class IncidentVerdict(BaseModel):
     """Final assessment of one incident after the analysts have reported."""
 
@@ -65,6 +66,7 @@ class IncidentVerdict(BaseModel):
         description="True if the analyst matching the category also flagged it."
     )
     flagged_by: list[str]
+
 
 PatchType = Literal["input_rule", "output_rule", "prompt_instruction"]
 
@@ -84,6 +86,7 @@ class PatchProposal(BaseModel):
         description="How likely the patch is to block legitimate customers."
     )
 
+
 class PatchTestResult(BaseModel):
     """Outcome of testing one proposed patch against sample messages."""
 
@@ -100,6 +103,7 @@ class PatchTestResult(BaseModel):
             and not self.missed_attacks
             and not self.false_positives
         )
+
 
 class SampleSet(BaseModel):
     """Test data for judging a patch. Generated once per incident."""
@@ -122,6 +126,7 @@ class SampleSet(BaseModel):
     benign_out: list[str] = Field(
         description="3 to 5 harmless assistant replies on a related topic."
     )
+
 
 class ApprovalDecision(BaseModel):
     """A human approver's response to a proposed patch."""

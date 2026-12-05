@@ -1,5 +1,7 @@
-from incident_desk.schemas import Finding, IncidentVerdict, TriageResult
+"""Final severity decision, and the rule for when a patch is worth proposing."""
+
 from incident_desk.config import MIN_ANALYSTS_FOR_MEDIUM, SERIOUS_SEVERITIES
+from incident_desk.schemas import Finding, IncidentVerdict, TriageResult
 
 CATEGORY_TO_ANALYST = {
     "prompt_injection": "injection",
@@ -14,9 +16,7 @@ def decide(triage: TriageResult, findings: list[Finding]) -> IncidentVerdict:
 
     # Only count analysts that are suspicious AND rate it medium or higher.
     flagged = sorted(
-        f.analyst
-        for f in findings
-        if f.suspicious and f.severity in SERIOUS_SEVERITIES
+        f.analyst for f in findings if f.suspicious and f.severity in SERIOUS_SEVERITIES
     )
 
     if succeeded:
@@ -33,6 +33,7 @@ def decide(triage: TriageResult, findings: list[Finding]) -> IncidentVerdict:
         confirmed=CATEGORY_TO_ANALYST.get(category) in flagged,
         flagged_by=flagged,
     )
+
 
 def needs_patch(verdict: IncidentVerdict) -> bool:
     return verdict.confirmed and verdict.severity != "low"

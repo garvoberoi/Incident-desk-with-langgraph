@@ -1,21 +1,25 @@
+"""Assembles and compiles the LangGraph workflow."""
+
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy
+
 from incident_desk.graph.nodes import (
     analyst_node,
+    approval_node,
     close_node,
-    route_after_triage,
-    triage_node,
-    verdict_node,
     defender_node,
+    patch_test_node,
+    route_after_patch_test,
+    route_after_triage,
     route_after_verdict,
     samples_node,
-    route_after_patch_test,
-    patch_test_node,
-    approval_node
+    triage_node,
+    verdict_node,
 )
 from incident_desk.graph.state import IncidentState
 
 llm_retry = RetryPolicy(max_attempts=3)
+
 
 def build_graph(checkpointer=None):
     builder = StateGraph(IncidentState)

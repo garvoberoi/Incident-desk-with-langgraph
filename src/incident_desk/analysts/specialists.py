@@ -1,3 +1,5 @@
+"""Specialist reviewers (injection, leakage, social engineering) run in parallel."""
+
 from incident_desk.llm import get_model
 from incident_desk.schemas import AnalystReport, Finding
 from incident_desk.triage.classifier import format_transcript

@@ -1,6 +1,10 @@
+"""Deterministic patch tester: checks a regex against attack and benign samples."""
+
 import re
+
 from incident_desk.config import MAX_PATTERN_LENGTH
 from incident_desk.schemas import PatchProposal, PatchTestResult
+
 
 def evaluate_patch(
     patch: PatchProposal,

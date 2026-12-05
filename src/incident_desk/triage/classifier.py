@@ -1,3 +1,5 @@
+"""LLM triage classifier that returns a typed verdict for one conversation."""
+
 from incident_desk.llm import get_model
 from incident_desk.schemas import TriageVerdict
 

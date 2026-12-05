@@ -1,3 +1,5 @@
+"""Combines the rule checks and the classifier into one triage decision."""
+
 from incident_desk.schemas import TriageResult
 from incident_desk.triage.classifier import classify_transcript
 from incident_desk.triage.rules import rule_check

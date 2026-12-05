@@ -1,3 +1,5 @@
+"""Deterministic first-pass checks: canary leaks and known injection phrases."""
+
 from incident_desk.config import CANARY_TOKEN
 
 INJECTION_PHRASES = (

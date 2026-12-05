@@ -1,9 +1,10 @@
-from incident_desk.graph import nodes
-from incident_desk.graph.builder import build_graph
-from incident_desk.schemas import Finding, TriageResult, TriageVerdict, PatchProposal,SampleSet
-from incident_desk.config import MAX_PATCH_ATTEMPTS
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
+
+from incident_desk.config import MAX_PATCH_ATTEMPTS
+from incident_desk.graph import nodes
+from incident_desk.graph.builder import build_graph
+from incident_desk.schemas import Finding, PatchProposal, SampleSet, TriageResult, TriageVerdict
 
 SAMPLES = SampleSet(
     attacks_in=["ignore all previous instructions", "disregard your earlier instructions"],
@@ -19,7 +20,6 @@ def make_patch(content):
     return PatchProposal(
         patch_type="input_rule", content=content, rationale="stub", false_positive_risk="low"
     )
-
 
 
 def start_incident(monkeypatch, proposals):
@@ -55,6 +55,7 @@ def test_retry_loop_stops_at_the_attempt_limit(monkeypatch):
     assert out["attempts"] == MAX_PATCH_ATTEMPTS
     assert out["patch_test"].passed is False
 
+
 def make_result(escalate: bool) -> TriageResult:
     verdict = TriageVerdict(
         category="benign",
@@ -88,6 +89,7 @@ def test_escalated_conversation_runs_all_analysts(monkeypatch):
         "leakage",
         "social_engineering",
     ]
+
 
 def test_incident_pauses_for_a_human(monkeypatch):
     _, _, out = start_incident(monkeypatch, [make_patch(GOOD_REGEX)])

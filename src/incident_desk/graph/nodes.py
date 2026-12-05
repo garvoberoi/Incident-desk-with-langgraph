@@ -1,13 +1,16 @@
+"""Graph nodes and routers: thin wrappers that call the logic packages."""
+
 from langgraph.types import Send, interrupt
-from incident_desk.config import MAX_PATCH_ATTEMPTS
+
 from incident_desk.analysts.specialists import ANALYST_NAMES, analyze
-from incident_desk.graph.state import AnalystInput, IncidentState
-from incident_desk.triage.pipeline import run_triage
+from incident_desk.config import MAX_PATCH_ATTEMPTS
 from incident_desk.defender.proposer import propose_patch
-from incident_desk.verdict import decide, needs_patch
 from incident_desk.defender.samples import generate_samples, select_samples
 from incident_desk.defender.tester import evaluate_patch
-from incident_desk.schemas import PatchTestResult, ApprovalDecision
+from incident_desk.graph.state import AnalystInput, IncidentState
+from incident_desk.schemas import ApprovalDecision, PatchTestResult
+from incident_desk.triage.pipeline import run_triage
+from incident_desk.verdict import decide, needs_patch
 
 
 def triage_node(state: IncidentState) -> dict:
@@ -35,14 +38,13 @@ def verdict_node(state: IncidentState) -> dict:
     verdict = decide(state["triage_result"], state["findings"])
     return {"incident_verdict": verdict, "status": "analyzed"}
 
+
 def route_after_verdict(state: IncidentState) -> str:
     return "samples" if needs_patch(state["incident_verdict"]) else "end"
 
 
 def samples_node(state: IncidentState) -> dict:
-    samples = generate_samples(
-        state["transcript"], state["incident_verdict"], state["findings"]
-    )
+    samples = generate_samples(state["transcript"], state["incident_verdict"], state["findings"])
     return {"samples": samples}
 
 
@@ -78,6 +80,7 @@ def route_after_patch_test(state: IncidentState) -> str:
     if state["patch_test"].passed or state["attempts"] >= MAX_PATCH_ATTEMPTS:
         return "approval"
     return "defender"
+
 
 def approval_node(state: IncidentState) -> dict:
     patch = state["patch_proposal"]
