@@ -110,8 +110,8 @@ The other decisions are `incident-desk reject t3` and `incident-desk edit t3 '<r
 **Requirements:** Python 3.10 or newer and a Gemini API key from [Google AI Studio](https://aistudio.google.com).
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/garvoberoi/Incident-desk-with-langgraph.git
+cd Incident-desk-with-langgraph
 python -m venv .venv
 ```
 
