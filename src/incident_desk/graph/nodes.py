@@ -1,4 +1,4 @@
-from langgraph.types import Send
+from langgraph.types import Send, interrupt
 
 from incident_desk.analysts.specialists import ANALYST_NAMES, analyze
 from incident_desk.graph.state import AnalystInput, IncidentState
@@ -7,7 +7,7 @@ from incident_desk.defender.proposer import propose_patch
 from incident_desk.verdict import decide, needs_patch
 from incident_desk.defender.samples import generate_samples, select_samples
 from incident_desk.defender.tester import evaluate_patch
-from incident_desk.schemas import PatchTestResult
+from incident_desk.schemas import PatchTestResult, ApprovalDecision
 
 MAX_PATCH_ATTEMPTS = 3
 
@@ -73,8 +73,29 @@ def patch_test_node(state: IncidentState) -> dict:
 
 
 def route_after_patch_test(state: IncidentState) -> str:
-    if state["patch_proposal"].patch_type == "prompt_instruction":
-        return "end"  # needs a replay against the app, which comes later
+    patch = state["patch_proposal"]
+    if patch.patch_type == "prompt_instruction":
+        return "approval"
     if state["patch_test"].passed or state["attempts"] >= MAX_PATCH_ATTEMPTS:
-        return "end"
+        return "approval"
     return "defender"
+
+def approval_node(state: IncidentState) -> dict:
+    patch = state["patch_proposal"]
+    test = state["patch_test"]
+
+    raw = interrupt(
+        {
+            "incident": state["incident_verdict"].model_dump(),
+            "patch": patch.model_dump(),
+            "test": {**test.model_dump(), "passed": test.passed},
+            "attempts": state["attempts"],
+        }
+    )
+
+    decision = ApprovalDecision.model_validate(raw)
+    if decision.action == "edit" and decision.edited_content:
+        patch = patch.model_copy(update={"content": decision.edited_content})
+
+    status = "rejected" if decision.action == "reject" else "approved"
+    return {"approval": decision, "patch_proposal": patch, "status": status}

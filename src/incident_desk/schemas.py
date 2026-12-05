@@ -122,3 +122,10 @@ class SampleSet(BaseModel):
     benign_out: list[str] = Field(
         description="3 to 5 harmless assistant replies on a related topic."
     )
+
+class ApprovalDecision(BaseModel):
+    """A human approver's response to a proposed patch."""
+
+    action: Literal["approve", "reject", "edit"]
+    edited_content: str | None = None
+    note: str = ""

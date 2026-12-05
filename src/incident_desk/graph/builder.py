@@ -10,13 +10,14 @@ from incident_desk.graph.nodes import (
     route_after_verdict,
     samples_node,
     route_after_patch_test,
-    patch_test_node
+    patch_test_node,
+    approval_node
 )
 from incident_desk.graph.state import IncidentState
 
 llm_retry = RetryPolicy(max_attempts=3)
 
-def build_graph():
+def build_graph(checkpointer=None):
     builder = StateGraph(IncidentState)
 
     builder.add_node("triage", triage_node, retry_policy=llm_retry)
@@ -26,6 +27,8 @@ def build_graph():
     builder.add_node("close", close_node)
     builder.add_node("verdict", verdict_node)
     builder.add_node("patch_test", patch_test_node)
+    builder.add_node("approval", approval_node)
+
     builder.add_edge(START, "triage")
     builder.add_conditional_edges("triage", route_after_triage, ["analyst", "close"])
     builder.add_edge("analyst", "verdict")
@@ -36,7 +39,10 @@ def build_graph():
     builder.add_edge("samples", "defender")
     builder.add_edge("defender", "patch_test")
     builder.add_conditional_edges(
-        "patch_test", route_after_patch_test, {"defender": "defender", "end": END}
+        "patch_test",
+        route_after_patch_test,
+        {"defender": "defender", "approval": "approval"},
     )
+    builder.add_edge("approval", END)
 
-    return builder.compile()
+    return builder.compile(checkpointer=checkpointer)
